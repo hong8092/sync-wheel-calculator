@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>同步轮计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .tab-container {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            background-color: #f9f9f9;
+            border-right: 1px solid #ddd;
+            flex: 1;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+        
+        .tab:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .tab.active {
+            background-color: white;
+            border-bottom: 2px solid #4CAF50;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 8px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #45a049;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>同步轮计算器</h1>
+        </div>
+        
+        <div class="tab-container">
+            <div class="tab active" data-tab="diameter">齿外径计算</div>
+            <div class="tab" data-tab="center">中心距计算</div>
+        </div>
+        
+        <div class="tab-content" id="diameter-content">
+            <div class="form-group">
+                <label for="teeth">同步轮齿数</label>
+                <input type="number" id="teeth" placeholder="请输入同步轮齿数" min="1">
+            </div>
+            
+            <div class="form-group">
+                <label>同步轮类型</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="type-2gt" name="type" value="2GT" checked>
+                        <label for="type-2gt">2GT</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="type-3m" name="type" value="3M">
+                        <label for="type-3m">3M</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="type-5m" name="type" value="5M">
+                        <label for="type-5m">5M</label>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="calculateDiameter()">计算齿外径</button>
+            
+            <div class="result" id="diameter-result"></div>
+        </div>
+        
+        <div class="tab-content hidden" id="center-content">
+            <div class="form-group">
+                <label for="teeth1">第一个同步轮齿数</label>
+                <input type="number" id="teeth1" placeholder="请输入第一个同步轮齿数" min="1">
+            </div>
+            
+            <div class="form-group">
+                <label for="teeth2">第二个同步轮齿数</label>
+                <input type="number" id="teeth2" placeholder="请输入第二个同步轮齿数" min="1">
+            </div>
+            
+            <div class="form-group">
+                <label for="belt-length">同步带周长(mm)</label>
+                <input type="number" id="belt-length" placeholder="请输入同步带周长" min="1">
+            </div>
+            
+            <div class="form-group">
+                <label>同步轮类型</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="center-type-2gt" name="center-type" value="2GT" checked>
+                        <label for="center-type-2gt">2GT</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="center-type-3m" name="center-type" value="3M">
+                        <label for="center-type-3m">3M</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="center-type-5m" name="center-type" value="5M">
+                        <label for="center-type-5m">5M</label>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="calculateCenter()">计算中心距</button>
+            
+            <div class="result" id="center-result"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 同步轮规格参数
+        const PITCH_2GT = 2.0;  // 2GT节距(mm)
+        const PITCH_3M = 3.0;    // 3M节距(mm)
+        const PITCH_5M = 5.0;    // 5M节距(mm)
+        
+        // 标签页切换
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 移除所有标签页的active类
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                // 添加当前标签页的active类
+                this.classList.add('active');
+                
+                // 隐藏所有内容
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+                // 显示当前标签页对应的内容
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId + '-content').classList.remove('hidden');
+            });
+        });
+        
+        // 计算同步轮齿外径
+        function calculateDiameter() {
+            const teeth = parseInt(document.getElementById('teeth').value);
+            const type = document.querySelector('input[name="type"]:checked').value;
+            
+            if (isNaN(teeth) || teeth <= 0) {
+                document.getElementById('diameter-result').textContent = '请输入有效的同步轮齿数';
+                return;
+            }
+            
+            let pitch = 0;
+            switch (type) {
+                case '2GT':
+                    pitch = PITCH_2GT;
+                    break;
+                case '3M':
+                    pitch = PITCH_3M;
+                    break;
+                case '5M':
+                    pitch = PITCH_5M;
+                    break;
+            }
+            
+            // 计算齿外径：节距 × 齿数 / π
+            const outerDiameter = (pitch * teeth) / Math.PI;
+            document.getElementById('diameter-result').textContent = `齿外径: ${outerDiameter.toFixed(2)} mm`;
+        }
+        
+        // 计算同步轮中心距
+        function calculateCenter() {
+            const teeth1 = parseInt(document.getElementById('teeth1').value);
+            const teeth2 = parseInt(document.getElementById('teeth2').value);
+            const beltLength = parseFloat(document.getElementById('belt-length').value);
+            const type = document.querySelector('input[name="center-type"]:checked').value;
+            
+            if (isNaN(teeth1) || teeth1 <= 0 || isNaN(teeth2) || teeth2 <= 0 || isNaN(beltLength) || beltLength <= 0) {
+                document.getElementById('center-result').textContent = '请输入有效的参数';
+                return;
+            }
+            
+            let pitch = 0;
+            switch (type) {
+                case '2GT':
+                    pitch = PITCH_2GT;
+                    break;
+                case '3M':
+                    pitch = PITCH_3M;
+                    break;
+                case '5M':
+                    pitch = PITCH_5M;
+                    break;
+            }
+            
+            // 计算中心距
+            const L = beltLength;
+            
+            // 计算节圆直径
+            const D1 = (pitch * teeth1) / Math.PI;
+            const D2 = (pitch * teeth2) / Math.PI;
+            
+            // 使用用户提供的公式：C = (L - 1.57(D1 + D2))/2
+            // 1.57 是 π/2 的近似值
+            const centerDistance = (L - 1.57 * (D1 + D2)) / 2;
+            
+            // 检查结果是否合理
+            if (centerDistance <= 0) {
+                document.getElementById('center-result').textContent = '同步带周长过小，无法计算中心距';
+                return;
+            }
+            
+            document.getElementById('center-result').textContent = `中心距: ${centerDistance.toFixed(2)} mm`;
+        }
+    </script>
+</body>
+</html>
